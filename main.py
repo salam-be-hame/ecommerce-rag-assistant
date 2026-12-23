@@ -236,3 +236,36 @@ scores, details = evaluate_retrieval(vectorstore, k=3)
 
 
 # user interface (gradio)
+import gradio as gr
+
+def chat(message, chat_history):
+    history = InMemoryChatMessageHistory()
+
+    for item in chat_history:
+        content = item["content"]
+
+        if isinstance(content, list):
+            content = content[0]["text"]
+
+        if item["role"] == "user":
+            history.add_user_message(content)
+        elif item["role"] == "assistant":
+            history.add_ai_message(content)
+
+    result = generate_answer(message, history, llm)
+
+    return result["answer"]
+
+
+demo = gr.ChatInterface(
+    fn=chat,
+    title="NovaShop AI Assistant",
+    description="دستیار هوشمند پشتیبانی فروشگاه نواشاپ",
+    examples=[
+        "شرایط مرجوعی موبایل چیست؟",
+        "هزینه ارسال لپ‌تاپ چقدر است؟",
+        "بازگشت وجه چند روز طول می‌کشد؟"
+    ]
+)
+
+demo.launch()
